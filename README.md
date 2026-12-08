@@ -319,7 +319,20 @@ Phone numbers are consistently masked (`98XXXXX210`) for privacy.
 16. Use **Send test email** with a real inbox and confirm the sample QR pass arrives. Temporarily set a wrong `SMTP_PASS`, import a new valid row, and confirm the row becomes **Failed** with the error shown in the drawer; restore the password and use **Send QR emails → Retry failed**. Confirm the live progress bar updates, then click **Resend** on one participant and confirm only that participant receives another email. Try starting a second batch while one is running and confirm the API returns 409.
 
 ## Deploy
-Render/Railway/any VPS using the root Dockerfile + managed Postgres (Neon/Supabase). Set DATABASE_URL, JWT_SECRET. Use HTTPS (phone camera needs it).
+Render, Railway, Fly.io, or any VPS using the root [Dockerfile](Dockerfile) (or the included [render.yaml](render.yaml) Blueprint) + managed PostgreSQL (Render, Neon, Supabase).
+
+Required production environment variables:
+- `NODE_ENV=production`
+- `DATABASE_URL` (set `DATABASE_SSL=true` for managed Postgres providers)
+- `JWT_SECRET` and `QR_SECRET` (strong random secrets, at least 16+ characters; startup fails in production if missing or using placeholder defaults)
+- `ADMIN_USERNAME` and `ADMIN_PASSWORD` (strong password used on first migration if no admin exists yet)
+- Optional: `TRUST_PROXY=1`, `CORS_ORIGIN=https://your-domain.com`, `EVENT_TIMEZONE=Asia/Kolkata`
+
+Production commands & endpoints:
+- `npm run migrate` runs idempotent SQL migrations and initializes the admin account without inserting demo sample events (used automatically by the production `Dockerfile`).
+- `npm run seed` seeds sample events and volunteer accounts for development (`SEED_DEMO=true` required if forcing demo data in production).
+- Health checks: `GET /healthz` (verifies database connectivity, returns `200` or `503`) and `GET /livez`.
+- Always serve over **HTTPS** so mobile volunteer cameras can access `getUserMedia`.
 
 ---
 

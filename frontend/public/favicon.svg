@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EventFlow">
+  <defs>
+    <linearGradient id="g" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E9DDC9" />
+      <stop offset="0.5" stop-color="#CBB586" />
+      <stop offset="1" stop-color="#8A5F37" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#g)" />
+  <path d="M35.5 10 18 35h11.5L27 54l18.5-26H34l1.5-18Z" fill="#FFFDF8" opacity="0.96" />
+</svg>
