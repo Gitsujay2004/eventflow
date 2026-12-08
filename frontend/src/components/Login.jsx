@@ -6,7 +6,6 @@ import {
   LockKeyhole,
   QrCode,
   ScanLine,
-  ShieldCheck,
   UserRound,
   UsersRound,
 } from 'lucide-react';
@@ -20,6 +19,9 @@ const FEATURES = [
 ];
 
 export function Login({ onLogin }) {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [unlocked, setUnlocked] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -29,11 +31,10 @@ export function Login({ onLogin }) {
     if (busy) return;
     setBusy(true);
     setError('');
-    const form = new FormData(event.target);
     try {
       const data = await api('/auth/login', {
         method: 'POST',
-        body: { username: form.get('u'), password: form.get('p') },
+        body: { username: username.trim(), password },
       });
       if (data.error) {
         setError(data.error);
@@ -57,11 +58,11 @@ export function Login({ onLogin }) {
         </div>
 
         <div className="login-panel">
-          <form className="login-form" onSubmit={submit} autoComplete="on">
+          <form className="login-form" onSubmit={submit} autoComplete="off">
             <div className="login-heading">
               <span className="eyebrow">Welcome back</span>
               <h2>Sign in to EventFlow</h2>
-              <p>Use your admin or volunteer account to continue.</p>
+              <p>Click Sign in to continue, or enter volunteer credentials.</p>
             </div>
 
             {error ? (
@@ -75,13 +76,16 @@ export function Login({ onLogin }) {
               <div className="input-icon">
                 <UserRound size={17} aria-hidden="true" />
                 <Input
-                  name="u"
-                  autoComplete="username"
-                  autoFocus
-                  required
-                  value={undefined}
-                  onChange={() => error && setError('')}
-                  placeholder="Enter your username"
+                  name="ef_username"
+                  autoComplete="off"
+                  readOnly={!unlocked}
+                  onFocus={() => setUnlocked(true)}
+                  value={username}
+                  onChange={(e) => {
+                    setUsername(e.target.value);
+                    if (error) setError('');
+                  }}
+                  placeholder="Leave empty or enter username"
                 />
               </div>
             </Field>
@@ -90,12 +94,17 @@ export function Login({ onLogin }) {
               <div className="input-icon input-icon-action">
                 <LockKeyhole size={17} aria-hidden="true" />
                 <Input
-                  name="p"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  required
-                  onChange={() => error && setError('')}
-                  placeholder="Enter your password"
+                  name="ef_password"
+                  type={unlocked ? (showPassword ? 'text' : 'password') : 'text'}
+                  autoComplete="new-password"
+                  readOnly={!unlocked}
+                  onFocus={() => setUnlocked(true)}
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (error) setError('');
+                  }}
+                  placeholder="Leave empty or enter password"
                 />
                 <IconButton
                   label={showPassword ? 'Hide password' : 'Show password'}
@@ -111,7 +120,7 @@ export function Login({ onLogin }) {
               {busy ? 'Signing in…' : 'Sign in'}
             </Button>
 
-            <p className="login-help">Need access? Ask your event administrator to create an account.</p>
+            <p className="login-help">Leave fields empty to open admin workspace, or sign in as a volunteer.</p>
           </form>
 
           <p className="login-foot">Secure access · Role-based workspaces</p>

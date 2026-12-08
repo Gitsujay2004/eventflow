@@ -88,7 +88,11 @@ describe('Validation Schemas (src/validation.js)', () => {
   });
 
   it('validates login and scan inputs', () => {
+    const emptyLogin = parse(loginSchema, { username: '', password: '' });
+    assert.equal(emptyLogin.username, '');
+    assert.equal(emptyLogin.password, '');
     assert.throws(() => parse(loginSchema, { username: '', password: 'abc' }), /Username is required/);
+    assert.throws(() => parse(loginSchema, { username: 'admin', password: '' }), /Password is required/);
     const scan = parse(scanSchema, { token: 'abc.def', checkpointId: '5' });
     assert.equal(scan.checkpointId, 5);
   });

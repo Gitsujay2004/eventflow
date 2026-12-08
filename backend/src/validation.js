@@ -11,8 +11,18 @@ export class HttpError extends Error {
 export const idSchema = z.coerce.number().int().positive();
 
 export const loginSchema = z.object({
-  username: z.string().trim().min(1, 'Username is required').max(120),
-  password: z.string().min(1, 'Password is required').max(200),
+  username: z.string().trim().max(120).optional().default(''),
+  password: z.string().max(200).optional().default(''),
+}).superRefine((data, ctx) => {
+  const hasUser = Boolean(data.username);
+  const hasPass = Boolean(data.password);
+  if (hasUser !== hasPass) {
+    ctx.addIssue({
+      code: 'custom',
+      path: [hasUser ? 'password' : 'username'],
+      message: hasUser ? 'Password is required' : 'Username is required',
+    });
+  }
 });
 
 export const changePasswordSchema = z.object({
